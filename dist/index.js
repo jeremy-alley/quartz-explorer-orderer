@@ -3,21 +3,25 @@ import * as fs from 'fs';
 import * as path from 'path';
 
 createRequire(import.meta.url);
-function QuartzExplorerOrdererPlugin(userOpts) {
-  const absolutePath = path.resolve(process.cwd(), userOpts.jsonPath);
+var defaultOptions = {
+  jsonPath: "./explorer-order.json"
+};
+function ExplorerOrderer(userOpts) {
+  const opts = { ...defaultOptions, ...userOpts };
+  const absolutePath = path.resolve(process.cwd(), opts.jsonPath);
   let orderMap = {};
   try {
     if (fs.existsSync(absolutePath)) {
       const fileContent = fs.readFileSync(absolutePath, "utf-8");
       orderMap = JSON.parse(fileContent);
     } else {
-      console.warn(`[quartz-explorer-orderer-plugin] Warning: Configuration file not found at ${absolutePath}`);
+      console.warn(`[explorer-orderer] Warning: Configuration file not found at ${absolutePath}`);
     }
   } catch (error) {
-    console.error(`[quartz-explorer-orderer-plugin] Error parsing JSON configuration:`, error);
+    console.error(`[explorer-orderer] Error parsing JSON configuration:`, error);
   }
   return {
-    name: "QuartzExplorerOrdererPlugin",
+    name: "ExplorerOrderer",
     /**
      * Custom sorting function for Explorer elements
      * Quartz nodes are structured with metadata (e.g., node.file, node.name)
@@ -45,6 +49,6 @@ function QuartzExplorerOrdererPlugin(userOpts) {
   };
 }
 
-export { QuartzExplorerOrdererPlugin };
+export { ExplorerOrderer };
 //# sourceMappingURL=index.js.map
 //# sourceMappingURL=index.js.map

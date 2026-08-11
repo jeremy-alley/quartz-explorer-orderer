@@ -1,8 +1,8 @@
-interface OrderPluginOptions {
+interface Options {
     /** The path to your JSON sorting configuration file relative to the root directory */
     jsonPath: string;
 }
-declare function QuartzExplorerOrdererPlugin(userOpts: OrderPluginOptions): {
+declare function ExplorerOrderer(userOpts: Options): {
     name: string;
     /**
      * Custom sorting function for Explorer elements
@@ -11,4 +11,4 @@ declare function QuartzExplorerOrdererPlugin(userOpts: OrderPluginOptions): {
     sortFn: (a: any, b: any) => any;
 };
 
-export { QuartzExplorerOrdererPlugin };
+export { ExplorerOrderer };

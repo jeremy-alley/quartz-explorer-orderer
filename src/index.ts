@@ -3,9 +3,12 @@ import * as fs from "fs"
 import * as path from "path"
 
 // Define the shape of our options interface
-interface OrderPluginOptions {
+interface Options {
   /** The path to your JSON sorting configuration file relative to the root directory */
   jsonPath: string
+}
+const defaultOptions: Options = {
+  jsonPath: "./explorer-order.json",
 }
 
 // Define the shape of your JSON records: { "slug-name": index }
@@ -13,9 +16,10 @@ interface OrderMap {
   [slug: string]: number
 }
 
-export function QuartzExplorerOrdererPlugin(userOpts: OrderPluginOptions) {
+export function ExplorerOrderer(userOpts: Options) {
+  const opts = { ...defaultOptions, ...userOpts }
   // 1. Load and parse the JSON file synchronously during the initialization
-  const absolutePath = path.resolve(process.cwd(), userOpts.jsonPath)
+  const absolutePath = path.resolve(process.cwd(), opts.jsonPath)
   let orderMap: OrderMap = {}
 
   try {
@@ -23,15 +27,15 @@ export function QuartzExplorerOrdererPlugin(userOpts: OrderPluginOptions) {
       const fileContent = fs.readFileSync(absolutePath, "utf-8")
       orderMap = JSON.parse(fileContent)
     } else {
-      console.warn(`[quartz-explorer-orderer-plugin] Warning: Configuration file not found at ${absolutePath}`)
+      console.warn(`[explorer-orderer] Warning: Configuration file not found at ${absolutePath}`)
     }
   } catch (error) {
-    console.error(`[quartz-explorer-orderer-plugin] Error parsing JSON configuration:`, error)
+    console.error(`[explorer-orderer] Error parsing JSON configuration:`, error)
   }
 
   // 2. Return an object that exposes a sortFn matching Quartz Explorer requirements
   return {
-    name: "QuartzExplorerOrdererPlugin",
+    name: "ExplorerOrderer",
     /**
      * Custom sorting function for Explorer elements
      * Quartz nodes are structured with metadata (e.g., node.file, node.name)
